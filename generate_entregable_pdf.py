@@ -16,47 +16,14 @@ from reportlab.platypus import (
 from reportlab.pdfgen import canvas
 
 
-class NumberedCanvas(canvas.Canvas):
-    """Canvas para pie de página dinámico ('Página X de Y') y encabezado profesional."""
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._saved_page_states = []
-
-    def showPage(self):
-        self._saved_page_states.append(dict(self.__dict__))
-        self._startPage()
-
-    def save(self):
-        num_pages = len(self._saved_page_states)
-        for state in self._saved_page_states:
-            self.__dict__.update(state)
-            self.draw_decorations(num_pages)
-            super().showPage()
-        super().save()
-
-    def draw_decorations(self, page_count):
-        self.saveState()
-        self.setFont("Helvetica", 8)
-        self.setFillColor(colors.HexColor("#718096"))
-        
-        # Encabezado en todas las páginas
-        self.drawString(54, 755, "Desarrollo Web Integral | Práctica: Proyecto Orquestado con Docker")
-        self.drawRightString(558, 755, "React + Django + MySQL")
-        self.setStrokeColor(colors.HexColor("#CBD5E0"))
-        self.setLineWidth(0.6)
-        self.line(54, 748, 558, 748)
-        
-        self.restoreState()
-
-
 def build_pdf(filename: str):
     doc = SimpleDocTemplate(
         filename,
         pagesize=letter,
         leftMargin=54,
         rightMargin=54,
-        topMargin=50,
-        bottomMargin=50
+        topMargin=45,
+        bottomMargin=45
     )
 
     styles = getSampleStyleSheet()
@@ -317,8 +284,8 @@ def build_pdf(filename: str):
     ]))
     story.append(callout_table)
 
-    # Construir documento PDF con NumberedCanvas
-    doc.build(story, canvasmaker=NumberedCanvas)
+    # Construir documento PDF completamente limpio de encabezados y pies de página
+    doc.build(story)
     print(f"PDF generado con éxito en: {filename}")
 
 
