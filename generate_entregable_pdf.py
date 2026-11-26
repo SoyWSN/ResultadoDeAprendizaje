@@ -3,6 +3,7 @@ generate_entregable_pdf.py
 Generador del Documento PDF oficial de entrega de la práctica:
 "Proyecto Orquestado con Docker"
 Diseñado en 4 páginas exactas con balance tipográfico y visual profesional.
+Sección de portada/metadatos inicial removida por solicitud del usuario.
 """
 
 import os
@@ -38,18 +39,17 @@ class NumberedCanvas(canvas.Canvas):
         self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#718096"))
         
-        # Encabezado (a partir de la página 2)
-        if self._pageNumber > 1:
-            self.drawString(54, 755, "Desarrollo Web Integral | Práctica: Proyecto Orquestado con Docker")
-            self.drawRightString(558, 755, "React + Django + MySQL")
-            self.setStrokeColor(colors.HexColor("#CBD5E0"))
-            self.setLineWidth(0.6)
-            self.line(54, 748, 558, 748)
+        # Encabezado en todas las páginas
+        self.drawString(54, 755, "Desarrollo Web Integral | Práctica: Proyecto Orquestado con Docker")
+        self.drawRightString(558, 755, "React + Django + MySQL")
+        self.setStrokeColor(colors.HexColor("#CBD5E0"))
+        self.setLineWidth(0.6)
+        self.line(54, 748, 558, 748)
         
         # Pie de página (en todas las páginas)
         page_text = f"Página {self._pageNumber} de {page_count}"
         self.drawRightString(558, 34, page_text)
-        self.drawString(54, 34, "Repositorio GitHub: https://github.com/SoyWSN/resultadoaprendizaje")
+        self.drawString(54, 34, "Repositorio GitHub: https://github.com/SoyWSN/ResultadoDeAprendizaje")
         self.setStrokeColor(colors.HexColor("#CBD5E0"))
         self.setLineWidth(0.6)
         self.line(54, 44, 558, 44)
@@ -70,37 +70,15 @@ def build_pdf(filename: str):
     styles = getSampleStyleSheet()
 
     # Estilos tipográficos
-    title_style = ParagraphStyle(
-        'CoverTitle',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=20,
-        leading=24,
-        textColor=colors.HexColor('#1A365D'),
-        alignment=1,
-        spaceAfter=4
-    )
-
-    subtitle_style = ParagraphStyle(
-        'CoverSubtitle',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=10.5,
-        leading=14,
-        textColor=colors.HexColor('#2B6CB0'),
-        alignment=1,
-        spaceAfter=10
-    )
-
     h1_style = ParagraphStyle(
         'SectionH1',
         parent=styles['Heading1'],
         fontName='Helvetica-Bold',
-        fontSize=12,
-        leading=15,
+        fontSize=12.5,
+        leading=16,
         textColor=colors.HexColor('#1A365D'),
-        spaceBefore=6,
-        spaceAfter=4,
+        spaceBefore=8,
+        spaceAfter=5,
         keepWithNext=True
     )
 
@@ -108,11 +86,11 @@ def build_pdf(filename: str):
         'SectionH2',
         parent=styles['Heading2'],
         fontName='Helvetica-Bold',
-        fontSize=9.5,
-        leading=12,
+        fontSize=10,
+        leading=13,
         textColor=colors.HexColor('#2B6CB0'),
-        spaceBefore=4,
-        spaceAfter=2,
+        spaceBefore=6,
+        spaceAfter=3,
         keepWithNext=True
     )
 
@@ -120,8 +98,8 @@ def build_pdf(filename: str):
         'CustomBody',
         parent=styles['BodyText'],
         fontName='Helvetica',
-        fontSize=8.5,
-        leading=11.5,
+        fontSize=8.8,
+        leading=12,
         textColor=colors.HexColor('#2D3748'),
         spaceAfter=4
     )
@@ -145,8 +123,8 @@ def build_pdf(filename: str):
         'TableHeader',
         parent=styles['Normal'],
         fontName='Helvetica-Bold',
-        fontSize=8,
-        leading=10,
+        fontSize=8.2,
+        leading=10.5,
         textColor=colors.white,
         alignment=1
     )
@@ -155,8 +133,8 @@ def build_pdf(filename: str):
         'TableCell',
         parent=styles['Normal'],
         fontName='Helvetica',
-        fontSize=7.8,
-        leading=10,
+        fontSize=8,
+        leading=10.5,
         textColor=colors.HexColor('#2D3748')
     )
 
@@ -176,46 +154,15 @@ def build_pdf(filename: str):
     story = []
 
     # =========================================================================
-    # PÁGINA 1: PORTADA, DATOS, REPOSITORIO Y ARQUITECTURA
+    # PÁGINA 1: REPOSITORIO Y ARQUITECTURA
     # =========================================================================
-    story.append(Paragraph("PROYECTO ORQUESTADO CON DOCKER", title_style))
-    story.append(Paragraph("Empaquetamiento y Despliegue Multi-Contenedor: React + Django + MySQL", subtitle_style))
-    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#2B6CB0'), spaceBefore=0, spaceAfter=8))
-
-    # Metadatos del Estudiante
-    info_data = [
-        [
-            Paragraph("<b>Materia:</b> Desarrollo Web Integral", table_cell),
-            Paragraph("<b>Práctica:</b> Orquestación Docker Unidad 3", table_cell)
-        ],
-        [
-            Paragraph("<b>Alumno:</b> Oskar", table_cell),
-            Paragraph("<b>Fecha:</b> Noviembre 2026", table_cell)
-        ],
-        [
-            Paragraph("<b>Repositorio GitHub:</b> <font color='#2B6CB0'><u>https://github.com/SoyWSN/resultadoaprendizaje</u></font>", table_cell),
-            Paragraph("<b>Estado de Contenedores:</b> 3 Servicios Orquestados (Up)", table_cell)
-        ]
-    ]
-    info_table = Table(info_data, colWidths=[270, 234])
-    info_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F7FAFC')),
-        ('BOX', (0, 0), (-1, -1), 0.8, colors.HexColor('#CBD5E0')),
-        ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E2E8F0')),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-    ]))
-    story.append(info_table)
-    story.append(Spacer(1, 8))
-
-    # Apartado 1: Repositorio
     story.append(Paragraph("1. Enlace al Repositorio de GitHub y Estructura de Archivos", h1_style))
     story.append(Paragraph(
-        "El proyecto se encuentra versionado en GitHub con la infraestructura completa de contenedores para despliegue automatizado con el comando <code>docker compose up --build</code>.",
+        "<b>Repositorio Oficial en GitHub:</b> <font color='#2B6CB0'><u>https://github.com/SoyWSN/ResultadoDeAprendizaje</u></font><br/>"
+        "El proyecto se encuentra versionado con la infraestructura completa de contenedores para despliegue automatizado con el comando <code>docker compose up --build</code>. Incluye los archivos requeridos para que cualquier usuario pueda levantarlo en su máquina sin instalaciones previas:",
         body_style
     ))
+    story.append(Spacer(1, 4))
 
     repo_files_data = [
         [Paragraph("Archivo / Componente", table_header), Paragraph("Ubicación", table_header), Paragraph("Propósito y Configuración Clave", table_header)],
@@ -256,21 +203,25 @@ def build_pdf(filename: str):
         ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
         ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#CBD5E0')),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F7FAFC')]),
-        ('TOPPADDING', (0, 0), (-1, -1), 3),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
+        ('TOPPADDING', (0, 0), (-1, -1), 3.5),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5),
         ('LEFTPADDING', (0, 0), (-1, -1), 5),
         ('RIGHTPADDING', (0, 0), (-1, -1), 5),
     ]))
     story.append(repo_table)
-    story.append(Spacer(1, 8))
+    story.append(Spacer(1, 10))
 
     # Apartado 1.2: Arquitectura del Sistema
     story.append(Paragraph("Arquitectura del Sistema Multi-Contenedor", h2_style))
     story.append(Paragraph(
-        "• <b>Servicio de Base de Datos (<code>clinica_db</code>):</b> Motor MySQL 8.0 oficial con <i>healthcheck</i> de verificación (<code>mysqladmin ping</code>) y volumen nombrado <code>clinica_datos_mysql</code> montado en <code>/var/lib/mysql</code>.<br/>"
+        "Para lograr un funcionamiento coordinado y desacoplado, los tres servicios se comunican a través de una red interna privada y un volumen nombrado:",
+        body_style
+    ))
+    story.append(Paragraph(
+        "• <b>Servicio de Base de Datos (<code>clinica_db</code>):</b> Motor MySQL 8.0 oficial con <i>healthcheck</i> de verificación activa (<code>mysqladmin ping</code>) y volumen nombrado <code>clinica_datos_mysql</code> montado en <code>/var/lib/mysql</code>.<br/>"
         "• <b>Servicio de Backend (<code>clinica_backend</code>):</b> API REST en Django con SimpleJWT y Swagger UI. Posee dependencia saludable sobre la BD (<code>condition: service_healthy</code>) y expone el puerto <code>8000</code>.<br/>"
         "• <b>Servicio de Frontend (<code>clinica_frontend</code>):</b> Aplicación SPA React (Vite) con Semantic UI, dependiente del backend y expuesta en el puerto <code>5173</code>.<br/>"
-        "• <b>Red Interna (<code>clinica_red_interna</code>):</b> Red bridge aislada que permite resolución DNS interna por nombre de servicio (<code>db</code>, <code>backend</code>).",
+        "• <b>Red Interna Privada (<code>clinica_red_interna</code>):</b> Red bridge aislada que permite resolución DNS interna por nombre de servicio (<code>db</code>, <code>backend</code>).",
         body_style
     ))
 
