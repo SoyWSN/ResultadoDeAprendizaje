@@ -46,14 +46,6 @@ class NumberedCanvas(canvas.Canvas):
         self.setLineWidth(0.6)
         self.line(54, 748, 558, 748)
         
-        # Pie de página (en todas las páginas)
-        page_text = f"Página {self._pageNumber} de {page_count}"
-        self.drawRightString(558, 34, page_text)
-        self.drawString(54, 34, "Repositorio GitHub: https://github.com/SoyWSN/ResultadoDeAprendizaje")
-        self.setStrokeColor(colors.HexColor("#CBD5E0"))
-        self.setLineWidth(0.6)
-        self.line(54, 44, 558, 44)
-        
         self.restoreState()
 
 
